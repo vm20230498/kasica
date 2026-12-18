@@ -14,6 +14,19 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         //
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        ->withExceptions(function (Exceptions $exceptions): void {
+        // Sve greske na /api rutama vracaju se kao JSON
+        $exceptions->shouldRenderJsonWhen(fn ($request) => $request->is('api/*'));
+
+        // Kratke poruke na srpskom umesto podrazumevanih
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Niste prijavljeni.'], 401);
+            }
+        });
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Traženi podatak ne postoji.'], 404);
+            }
+        });
     })->create();
