@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 // Javne rute (gost)
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+use App\Http\Controllers\TransactionController;
 
 // Rute samo za prijavljene korisnike
 Route::middleware('auth:sanctum')->group(function () {
@@ -14,6 +15,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Korisnik i clan domacinstva vode svoje finansije
     Route::middleware('role:USER,MEMBER')->group(function () {
+                Route::apiResource('transactions', TransactionController::class);
     });
 
     // Administrator
