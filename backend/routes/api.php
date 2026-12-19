@@ -1,8 +1,22 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Javne rute (gost)
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// Rute samo za prijavljene korisnike
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    // Korisnik i clan domacinstva vode svoje finansije
+    Route::middleware('role:USER,MEMBER')->group(function () {
+    });
+
+    // Administrator
+    Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
+    });
+});
