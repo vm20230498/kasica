@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\BudgetController;
 
 // Javne rute (gost)
 Route::post('/register', [AuthController::class, 'register']);
@@ -21,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('transactions', TransactionController::class);
                         Route::patch('/me', [AuthController::class, 'updateProfile']);
                                 Route::apiResource('categories', CategoryController::class)->except(['show']);
+                                        Route::apiResource('budgets', BudgetController::class)->except(['show']);
     });
 
     // Administrator
