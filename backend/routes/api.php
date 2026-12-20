@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 // Javne rute (gost)
@@ -20,5 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Administrator
     Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
+                Route::get('/users', [AdminUserController::class, 'index']);
+        Route::patch('/users/{user}', [AdminUserController::class, 'update']);
     });
 });
