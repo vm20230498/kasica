@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Korisnik i clan domacinstva vode svoje finansije
     Route::middleware('role:USER,MEMBER')->group(function () {
                 Route::apiResource('transactions', TransactionController::class);
+                        Route::patch('/me', [AuthController::class, 'updateProfile']);
     });
 
     // Administrator

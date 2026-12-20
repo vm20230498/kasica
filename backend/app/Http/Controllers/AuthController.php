@@ -66,4 +66,29 @@ class AuthController extends Controller
     {
         return response()->json(['data' => $request->user()->load('role', 'household')]);
     }
+
+        // PATCH /api/me  (izmena imena, valute i lozinke)
+    public function updateProfile(Request $request)
+    {
+        $user = $request->user();
+
+        $data = $request->validate([
+            'name' => 'sometimes|required|string|max:100',
+            'currency' => 'sometimes|in:RSD,EUR',
+            'current_password' => 'required_with:password|string',
+            'password' => 'sometimes|string|min:8|confirmed',
+        ]);
+
+        if (isset($data['password']) && !Hash::check($data['current_password'], $user->password)) {
+            return response()->json([
+                'message' => 'Trenutna lozinka nije tačna.',
+                'errors' => ['current_password' => ['Trenutna lozinka nije tačna.']],
+            ], 422);
+        }
+        unset($data['current_password']);
+
+        $user->update($data);
+
+        return response()->json(['data' => $user->load('role', 'household')]);
+    }
 }

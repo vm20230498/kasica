@@ -17,6 +17,10 @@ class User extends Authenticatable
         'role_id',
         'household_id',
         'is_blocked',
+        'currency',
+        'points',
+        'streak_days',
+        'last_entry_date',
     ];
 
     protected $hidden = [
@@ -30,6 +34,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_blocked' => 'boolean',
+            'last_entry_date' => 'date:Y-m-d',
         ];
     }
 
@@ -41,6 +46,31 @@ class User extends Authenticatable
     public function household()
     {
         return $this->belongsTo(Household::class);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    public function categories()
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function budgets()
+    {
+        return $this->hasMany(Budget::class);
+    }
+
+    public function notificationRules()
+    {
+        return $this->hasMany(NotificationRule::class);
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
     }
 
     // Pomocna funkcija: da li korisnik ima datu ulogu (USER, MEMBER, ADMIN)
