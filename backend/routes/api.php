@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AdminCategoryController;
 use Illuminate\Support\Facades\Route;
 
 // Javne rute (gost)
@@ -22,6 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Administrator
     Route::middleware('role:ADMIN')->prefix('admin')->group(function () {
                 Route::get('/users', [AdminUserController::class, 'index']);
-        Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+                Route::patch('/users/{user}', [AdminUserController::class, 'update']);
+                Route::apiResource('categories', AdminCategoryController::class)->names('admin.categories');
     });
 });
