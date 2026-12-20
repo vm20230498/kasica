@@ -6,6 +6,8 @@ use App\Http\Controllers\AdminCategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BudgetController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationRuleController;
 
 // Javne rute (gost)
 Route::post('/register', [AuthController::class, 'register']);
@@ -23,6 +25,10 @@ Route::middleware('auth:sanctum')->group(function () {
                         Route::patch('/me', [AuthController::class, 'updateProfile']);
                                 Route::apiResource('categories', CategoryController::class)->except(['show']);
                                         Route::apiResource('budgets', BudgetController::class)->except(['show']);
+                                        Route::apiResource('notification-rules', NotificationRuleController::class)->except(['show']);
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+        Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
     });
 
     // Administrator
