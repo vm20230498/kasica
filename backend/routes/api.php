@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminChallengeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BudgetController;
@@ -36,5 +37,12 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/users', [AdminUserController::class, 'index']);
                 Route::patch('/users/{user}', [AdminUserController::class, 'update']);
                 Route::apiResource('categories', AdminCategoryController::class)->names('admin.categories');
+
+        // Izazovi: admin pravi nacrt, objavljuje ga ili otkazuje
+        Route::get('/challenges', [AdminChallengeController::class, 'index']);
+        Route::post('/challenges', [AdminChallengeController::class, 'store']);
+        Route::put('/challenges/{challenge}', [AdminChallengeController::class, 'update']);
+        Route::patch('/challenges/{challenge}/publish', [AdminChallengeController::class, 'publish']);
+        Route::patch('/challenges/{challenge}/cancel', [AdminChallengeController::class, 'cancel']);
     });
 });
