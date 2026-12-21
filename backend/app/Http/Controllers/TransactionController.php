@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use App\Services\NotificationRuleService;
+use App\Services\GamificationService;
 use Illuminate\Support\Facades\DB;
 
 class TransactionController extends Controller
@@ -45,7 +46,8 @@ class TransactionController extends Controller
         }
 
                 
-        [$transaction, $notifikacije] = DB::transaction(function () use ($data, $user, $category) {
+                
+        [$transaction, $poeni, $notifikacije] = DB::transaction(function () use ($data, $user, $category) {
             $transaction = Transaction::create($data + [
                 'user_id' => $user->id,
                 'type' => $category->type,
@@ -54,12 +56,14 @@ class TransactionController extends Controller
             $transaction->load('category');
 
             $notifikacije = app(NotificationRuleService::class)->proveriRashod($transaction);
+            $poeni = app(GamificationService::class)->nagradiUnos($user);
 
-            return [$transaction, $notifikacije];
+            return [$transaction, $poeni, $notifikacije];
         });
 
         return response()->json([
             'data' => $transaction,
+            'points_earned' => $poeni,
             'new_notifications' => $notifikacije,
         ], 201);
     }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\HouseholdController;
+use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\AdminHouseholdController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
@@ -34,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
                 Route::get('/dashboard', DashboardController::class);
+                        Route::get('/progress', ProgressController::class);
+        Route::get('/household/leaderboard', [HouseholdController::class, 'leaderboard']);
     });
 
     // Administrator
