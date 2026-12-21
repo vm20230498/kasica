@@ -6,6 +6,7 @@ import Prijava from './pages/Prijava';
 import Registracija from './pages/Registracija';
 import Transakcije from './pages/Transakcije';
 import Profil from './pages/Profil';
+import KontrolnaTabla from './pages/KontrolnaTabla';
 import Admin from './pages/Admin';
 
 export default function App() {
@@ -16,7 +17,7 @@ export default function App() {
         <Routes>
           <Route path="/prijava" element={<Prijava />} />
           <Route path="/registracija" element={<Registracija />} />
-          <Route path="/" element={<ZasticenaRuta><h2>Kasica</h2></ZasticenaRuta>} />
+          <Route path="/" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><KontrolnaTabla /></ZasticenaRuta>} />
           <Route path="/transakcije" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><Transakcije /></ZasticenaRuta>} />
           <Route path="/profil" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><Profil /></ZasticenaRuta>} />
           <Route path="/admin" element={<ZasticenaRuta uloge={['ADMIN']}><Admin /></ZasticenaRuta>} />
