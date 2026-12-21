@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminCategoryController;
 use App\Http\Controllers\AdminChallengeController;
+use App\Http\Controllers\AdminStatsController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\BudgetController;
@@ -44,5 +45,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/challenges/{challenge}', [AdminChallengeController::class, 'update']);
         Route::patch('/challenges/{challenge}/publish', [AdminChallengeController::class, 'publish']);
         Route::patch('/challenges/{challenge}/cancel', [AdminChallengeController::class, 'cancel']);
+
+                // Zbirna statistika za administratora
+        Route::get('/stats', AdminStatsController::class);
     });
 });

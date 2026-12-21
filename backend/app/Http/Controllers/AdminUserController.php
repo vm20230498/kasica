@@ -21,6 +21,12 @@ class AdminUserController extends Controller
             $q->whereHas('role', fn ($r) => $r->where('name', $request->role));
         }
 
+        if ($request->status === 'blocked') {
+            $q->where('is_blocked', true);
+        } elseif ($request->status === 'active') {
+            $q->where('is_blocked', false);
+        }
+
         return $q->orderBy('name')->paginate(20);
     }
 
