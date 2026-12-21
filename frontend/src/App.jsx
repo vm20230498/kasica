@@ -6,6 +6,7 @@ import Prijava from './pages/Prijava';
 import Registracija from './pages/Registracija';
 import Transakcije from './pages/Transakcije';
 import Profil from './pages/Profil';
+import Admin from './pages/Admin';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/" element={<ZasticenaRuta><h2>Kasica</h2></ZasticenaRuta>} />
           <Route path="/transakcije" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><Transakcije /></ZasticenaRuta>} />
           <Route path="/profil" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><Profil /></ZasticenaRuta>} />
+          <Route path="/admin" element={<ZasticenaRuta uloge={['ADMIN']}><Admin /></ZasticenaRuta>} />
         </Routes>
       </Container>
     </BrowserRouter>
