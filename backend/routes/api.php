@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminHouseholdController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminUserController;
@@ -40,6 +41,12 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/users', [AdminUserController::class, 'index']);
                 Route::patch('/users/{user}', [AdminUserController::class, 'update']);
                 Route::apiResource('categories', AdminCategoryController::class)->names('admin.categories');
+                        // Domacinstva: samo administrator pravi domacinstvo i dodaje clanove
+        Route::get('/households', [AdminHouseholdController::class, 'index']);
+        Route::post('/households', [AdminHouseholdController::class, 'store']);
+        Route::delete('/households/{household}', [AdminHouseholdController::class, 'destroy']);
+        Route::post('/households/{household}/members', [AdminHouseholdController::class, 'addMember']);
+        Route::delete('/households/{household}/members/{user}', [AdminHouseholdController::class, 'removeMember']);
 
         // Izazovi: admin pravi nacrt, objavljuje ga ili otkazuje
         Route::get('/challenges', [AdminChallengeController::class, 'index']);
