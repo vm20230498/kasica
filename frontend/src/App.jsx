@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Container } from 'react-bootstrap';
+import Navigacija from './components/Navigacija';
 import ZasticenaRuta from './components/ZasticenaRuta';
 import Prijava from './pages/Prijava';
 import Registracija from './pages/Registracija';
@@ -7,6 +8,7 @@ import Registracija from './pages/Registracija';
 export default function App() {
   return (
     <BrowserRouter>
+      <Navigacija />
       <Container className="py-4">
         <Routes>
           <Route path="/prijava" element={<Prijava />} />
