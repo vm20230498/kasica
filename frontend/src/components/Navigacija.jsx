@@ -11,6 +11,7 @@ const linkoviKorisnika = [
   { to: '/transakcije', tekst: 'Transakcije' },
   { to: '/budzeti', tekst: 'Budžeti' },
   { to: '/kategorije', tekst: 'Kategorije' },
+    { to: '/napredak', tekst: 'Napredak' },
 ];
 
 // Linkovi koje vidi svaka uloga
