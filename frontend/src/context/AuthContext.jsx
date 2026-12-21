@@ -16,6 +16,11 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => sacuvaj(await api.post('/login', { email, password }));
   const register = async (podaci) => sacuvaj(await api.post('/register', podaci));
+  // Posle izmene profila cuvamo nove podatke o korisniku
+  const osveziKorisnika = (noviUser) => {
+    localStorage.setItem('user', JSON.stringify(noviUser));
+    setUser(noviUser);
+  };
   const logout = async () => {
     await api.post('/logout').catch(() => {});
     localStorage.clear();
@@ -23,7 +28,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, osveziKorisnika }}>
       {children}
     </AuthContext.Provider>
   );

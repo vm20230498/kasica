@@ -21,6 +21,7 @@ const linkovi = {
 export default function Navigacija() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const obicanKorisnik = user && user.role.name !== 'ADMIN';
 
   const odjava = async () => {
     await logout();
@@ -41,7 +42,10 @@ export default function Navigacija() {
           <Nav className="align-items-md-center gap-2">
             {user ? (
               <>
-                <Navbar.Text>{user.name} ({user.role.label})</Navbar.Text>
+                {obicanKorisnik && (
+                  <Nav.Link as={NavLink} to="/profil">{user.name} ({user.role.label})</Nav.Link>
+                )}
+                {!obicanKorisnik && <Navbar.Text>{user.name} ({user.role.label})</Navbar.Text>}
                 <Dugme variant="outline-light" size="sm" onClick={odjava}>Odjava</Dugme>
               </>
             ) : (

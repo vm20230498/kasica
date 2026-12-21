@@ -1,7 +1,12 @@
+// Valuta koju je korisnik izabrao na profilu (RSD ili EUR)
+export function valuta() {
+  return JSON.parse(localStorage.getItem('user'))?.currency || 'RSD';
+}
+
 // Iznos u obliku "12.500,00 RSD"
 export function formatIznos(iznos) {
   return new Intl.NumberFormat('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    .format(Number(iznos) || 0) + ' RSD';
+    .format(Number(iznos) || 0) + ' ' + valuta();
 }
 
 // Datum "2026-12-05" u obliku "05.12.2026."
