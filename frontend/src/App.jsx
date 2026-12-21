@@ -4,6 +4,7 @@ import Navigacija from './components/Navigacija';
 import ZasticenaRuta from './components/ZasticenaRuta';
 import Prijava from './pages/Prijava';
 import Registracija from './pages/Registracija';
+import Transakcije from './pages/Transakcije';
 
 export default function App() {
   return (
@@ -14,6 +15,7 @@ export default function App() {
           <Route path="/prijava" element={<Prijava />} />
           <Route path="/registracija" element={<Registracija />} />
           <Route path="/" element={<ZasticenaRuta><h2>Kasica</h2></ZasticenaRuta>} />
+          <Route path="/transakcije" element={<ZasticenaRuta uloge={['USER', 'MEMBER']}><Transakcije /></ZasticenaRuta>} />
         </Routes>
       </Container>
     </BrowserRouter>
