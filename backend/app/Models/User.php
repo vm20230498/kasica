@@ -73,6 +73,11 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
+        public function challengeParticipations()
+    {
+        return $this->hasMany(ChallengeParticipation::class);
+    }
+
     // Pomocna funkcija: da li korisnik ima datu ulogu (USER, MEMBER, ADMIN)
     public function hasRole($name)
     {
