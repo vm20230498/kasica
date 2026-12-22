@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChallengeController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\ProgressController;
 use App\Http\Controllers\AdminHouseholdController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\NotificationRuleController;
 // Javne rute (gost)
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::get('/challenges/public', [ChallengeController::class, 'publicList']);
 use App\Http\Controllers\TransactionController;
 
 // Rute samo za prijavljene korisnike
@@ -37,6 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
                 Route::get('/dashboard', DashboardController::class);
                         Route::get('/progress', ProgressController::class);
+                                Route::get('/challenges', [ChallengeController::class, 'index']);
+        Route::post('/challenges/{challenge}/join', [ChallengeController::class, 'join']);
         Route::get('/household/leaderboard', [HouseholdController::class, 'leaderboard']);
     });
 
