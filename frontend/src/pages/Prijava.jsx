@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert, Form } from 'react-bootstrap';
+import { Alert, Form, ListGroup } from 'react-bootstrap';
+import api from '../api/axios';
+import { formatDatum } from '../utils/format';
 import { useAuth, pocetnaZaUlogu } from '../context/AuthContext';
 import Kartica from '../components/Kartica';
 import PoljeZaUnos from '../components/PoljeZaUnos';
@@ -14,6 +16,12 @@ export default function Prijava() {
   const [greske, setGreske] = useState({});
   const [poruka, setPoruka] = useState('');
   const [ucitava, setUcitava] = useState(false);
+  const [izazovi, setIzazovi] = useState([]);
+
+  // Gost vidi aktivne izazove, da zna sta ga ceka posle registracije
+  useEffect(() => {
+    api.get('/challenges/public').then((res) => setIzazovi(res.data.data)).catch(() => {});
+  }, []);
 
   // Provera unosa pre slanja na server
   const proveri = () => {
@@ -43,6 +51,7 @@ export default function Prijava() {
     <div className="forma-uska">
       <p className="text-muted">
         Kasica vam pomaže da pratite prihode i rashode, postavite mesečne budžete i dobijete upozorenje pre nego što ih prekoračite.
+        Za redovno vođenje finansija osvajate poene i učestvujete u izazovima.
       </p>
       <Kartica naslov="Prijava">
         {poruka && <Alert variant="danger">{poruka}</Alert>}
@@ -55,6 +64,23 @@ export default function Prijava() {
         </Form>
         <p className="mt-3 mb-0 small">Nemate nalog? <Link to="/registracija">Registrujte se</Link></p>
       </Kartica>
+
+      {izazovi.length > 0 && (
+        <div className="mt-4">
+          <h6 className="text-muted">Aktivni izazovi</h6>
+          <ListGroup>
+            {izazovi.map((iz) => (
+              <ListGroup.Item key={iz.id}>
+                <div className="fw-semibold">{iz.title}</div>
+                <div className="small">{iz.description}</div>
+                <div className="small text-muted">
+                  {formatDatum(iz.starts_at)} – {formatDatum(iz.ends_at)} · nagrada {iz.reward_points} poena
+                </div>
+              </ListGroup.Item>
+            ))}
+          </ListGroup>
+        </div>
+      )}
     </div>
   );
 }

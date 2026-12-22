@@ -11,6 +11,7 @@ const linkoviKorisnika = [
   { to: '/transakcije', tekst: 'Transakcije' },
   { to: '/budzeti', tekst: 'Budžeti' },
   { to: '/kategorije', tekst: 'Kategorije' },
+    { to: '/izazovi', tekst: 'Izazovi' },
     { to: '/napredak', tekst: 'Napredak' },
 ];
 
