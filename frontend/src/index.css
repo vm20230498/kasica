@@ -14,3 +14,27 @@ h2 {
   max-width: 420px;
   margin: 2rem auto;
 }
+
+/* Veliki iznos na karticama kontrolne table */
+.iznos {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+/* Mali obojeni krug ispred naziva kategorije */
+.tacka {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.table {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.progress {
+  height: 1.2rem;
+}
