@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::apiResource('transactions', TransactionController::class);
                         Route::patch('/me', [AuthController::class, 'updateProfile']);
                                 Route::apiResource('categories', CategoryController::class)->except(['show']);
+                                        Route::post('/budgets/copy-previous', [BudgetController::class, 'copyPrevious']);
                                         Route::apiResource('budgets', BudgetController::class)->except(['show']);
                                         Route::apiResource('notification-rules', NotificationRuleController::class)->except(['show']);
         Route::get('/notifications', [NotificationController::class, 'index']);

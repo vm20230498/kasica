@@ -83,6 +83,35 @@ class BudgetController extends Controller
         return response()->json(['data' => $budget->load('category')], 201);
     }
 
+        
+    public function copyPrevious(Request $request)
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'month' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+        ]);
+        $prethodni = \Carbon\Carbon::createFromFormat('Y-m-d', $data['month'] . '-01')->subMonth()->format('Y-m');
+
+        $preneto = 0;
+        foreach (Budget::where('user_id', $user->id)->where('month', $prethodni)->get() as $b) {
+            $postoji = Budget::where('user_id', $user->id)
+                ->where('category_id', $b->category_id)
+                ->where('month', $data['month'])
+                ->exists();
+            if (!$postoji) {
+                Budget::create([
+                    'user_id' => $user->id,
+                    'category_id' => $b->category_id,
+                    'month' => $data['month'],
+                    'limit_amount' => $b->limit_amount,
+                ]);
+                $preneto++;
+            }
+        }
+
+        return response()->json(['message' => "Preneto budžeta: {$preneto}.", 'copied' => $preneto]);
+    }
+
     public function update(Request $request, Budget $budget)
     {
         if ($budget->user_id !== $request->user()->id) {
