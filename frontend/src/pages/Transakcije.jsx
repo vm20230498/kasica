@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Table, Form, Alert, Badge } from 'react-bootstrap';
 import api from '../api/axios';
-import { formatIznos, formatDatum, tekuciMesec, danas, greskeSaServera } from '../utils/format';
+import { formatIznos, formatDatum, tekuciMesec, danas, greskeSaServera, valuta } from '../utils/format';
 import Dugme from '../components/Dugme';
 import PoljeZaUnos from '../components/PoljeZaUnos';
 import ModalProzor from '../components/ModalProzor';
@@ -79,8 +79,13 @@ export default function Transakcije() {
         await api.put(`/transactions/${izmenaId}`, forma);
         setPoruka('Transakcija je izmenjena.');
       } else {
-        await api.post('/transactions', forma);
-        setPoruka('Transakcija je dodata.');
+        const res = await api.post('/transactions', forma);
+        // Server vraca osvojene poene i nove notifikacije (npr. prekoracen budzet)
+        let tekst = 'Transakcija je dodata.';
+        if (res.data.points_earned > 0) tekst += ` Osvojili ste +${res.data.points_earned} poena.`;
+        if (res.data.new_notifications > 0) tekst += ` Poslato obaveštenja: ${res.data.new_notifications}.`;
+        setPoruka(tekst);
+        window.dispatchEvent(new Event('notifikacije'));
       }
       setPrikaziFormu(false);
       setOsvezi(osvezi + 1);
@@ -179,7 +184,7 @@ export default function Transakcije() {
         <PoljeZaUnos label="Kategorija" name="category_id" value={forma.category_id}
           opcije={opcijeKategorija(aktivneKategorije)}
           onChange={(e) => setForma({ ...forma, category_id: e.target.value })} error={greske.category_id} />
-        <PoljeZaUnos label="Iznos (RSD)" name="amount" type="number" min="0" step="0.01" value={forma.amount}
+        <PoljeZaUnos label={`Iznos (${valuta()})`} name="amount" type="number" min="0" step="0.01" value={forma.amount}
           onChange={(e) => setForma({ ...forma, amount: e.target.value })} error={greske.amount} />
         <PoljeZaUnos label="Datum" name="date" type="date" max={danas()} value={forma.date}
           onChange={(e) => setForma({ ...forma, date: e.target.value })} error={greske.date} />
