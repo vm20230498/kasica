@@ -6,22 +6,25 @@ import { greskeSaServera } from '../utils/format';
 import Dugme from '../components/Dugme';
 import PoljeZaUnos from '../components/PoljeZaUnos';
 import ModalProzor from '../components/ModalProzor';
+import AdminIzazovi from './AdminIzazovi';
+import AdminStatistika from './AdminStatistika';
 
 function Korisnici() {
   const { user } = useAuth();
   const [korisnici, setKorisnici] = useState([]);
   const [pretraga, setPretraga] = useState('');
   const [uloga, setUloga] = useState('');
+  const [status, setStatus] = useState('');
   const [osvezi, setOsvezi] = useState(0);
 
   // Pretraga se salje serveru tek kad korisnik prestane da kuca (300 ms)
   useEffect(() => {
     const tajmer = setTimeout(() => {
-      api.get('/admin/users', { params: { search: pretraga || undefined, role: uloga || undefined } })
+      api.get('/admin/users', { params: { search: pretraga || undefined, role: uloga || undefined, status: status || undefined } })
         .then((res) => setKorisnici(res.data.data));
     }, 300);
     return () => clearTimeout(tajmer);
-  }, [pretraga, uloga, osvezi]);
+  }, [pretraga, uloga, status, osvezi]);
 
   const [greska, setGreska] = useState('');
 
@@ -54,6 +57,13 @@ function Korisnici() {
             <option value="USER">Korisnik</option>
             <option value="MEMBER">Član domaćinstva</option>
             <option value="ADMIN">Administrator</option>
+          </Form.Select>
+        </div>
+        <div>
+          <Form.Select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+            <option value="">Svi statusi</option>
+            <option value="active">Aktivni</option>
+            <option value="blocked">Blokirani</option>
           </Form.Select>
         </div>
       </div>
@@ -312,6 +322,8 @@ export default function Admin() {
         <Tab eventKey="korisnici" title="Korisnici"><Korisnici /></Tab>
         <Tab eventKey="kategorije" title="Sistemske kategorije"><SistemskeKategorije /></Tab>
         <Tab eventKey="domacinstva" title="Domaćinstva"><Domacinstva /></Tab>
+        <Tab eventKey="izazovi" title="Izazovi"><AdminIzazovi /></Tab>
+        <Tab eventKey="statistika" title="Statistika" mountOnEnter><AdminStatistika /></Tab>
       </Tabs>
     </>
   );
