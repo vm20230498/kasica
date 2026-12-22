@@ -185,6 +185,125 @@ function SistemskeKategorije() {
   );
 }
 
+function Domacinstva() {
+  const [domacinstva, setDomacinstva] = useState([]);
+  const [slobodni, setSlobodni] = useState([]);
+  const [osvezi, setOsvezi] = useState(0);
+  const [poruka, setPoruka] = useState('');
+  const [prikaziFormu, setPrikaziFormu] = useState(false);
+  const [forma, setForma] = useState({ name: '', owner_id: '' });
+  const [greske, setGreske] = useState({});
+  // Za svako domacinstvo pamti se koji korisnik je izabran za dodavanje
+  const [izabrani, setIzabrani] = useState({});
+
+  useEffect(() => {
+    api.get('/admin/households').then((res) => {
+      setDomacinstva(res.data.data);
+      setSlobodni(res.data.free_users);
+    });
+  }, [osvezi]);
+
+  const opcijeKorisnika = slobodni.map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }));
+
+  const napravi = async () => {
+    try {
+      await api.post('/admin/households', forma);
+      setPrikaziFormu(false);
+      setOsvezi(osvezi + 1);
+    } catch (error) {
+      setGreske(greskeSaServera(error));
+    }
+  };
+
+  const dodajClana = async (d) => {
+    try {
+      await api.post(`/admin/households/${d.id}/members`, { user_id: izabrani[d.id] });
+      setIzabrani({ ...izabrani, [d.id]: '' });
+      setPoruka('');
+      setOsvezi(osvezi + 1);
+    } catch (error) {
+      setPoruka(error.response?.data?.message ?? 'Član nije dodat.');
+    }
+  };
+
+  const ukloniClana = async (d, u) => {
+    const res = await api.delete(`/admin/households/${d.id}/members/${u.id}`);
+    setPoruka(res.data.message);
+    setOsvezi(osvezi + 1);
+  };
+
+  const obrisi = async (d) => {
+    const res = await api.delete(`/admin/households/${d.id}`);
+    setPoruka(res.data.message);
+    setOsvezi(osvezi + 1);
+  };
+
+  return (
+    <>
+      <div className="mb-3">
+        <Dugme onClick={() => { setForma({ name: '', owner_id: '' }); setGreske({}); setPrikaziFormu(true); }}>
+          Novo domaćinstvo
+        </Dugme>
+      </div>
+      {poruka && <Alert variant="info" dismissible onClose={() => setPoruka('')}>{poruka}</Alert>}
+      {domacinstva.length === 0 && <p className="text-muted">Još nema domaćinstava.</p>}
+
+      {domacinstva.map((d) => (
+        <div key={d.id} className="bg-white rounded p-3 mb-3 border">
+          <div className="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h5 className="mb-0">{d.name}</h5>
+              <small className="text-muted">Vlasnik: {d.owner?.name} ({d.owner?.email})</small>
+            </div>
+            <Dugme size="sm" variant="outline-danger" onClick={() => obrisi(d)}>Obriši domaćinstvo</Dugme>
+          </div>
+
+          <Table size="sm" className="align-middle mb-2">
+            <tbody>
+              {d.members.filter((u) => u.id !== d.owner_id).length === 0 && (
+                <tr><td className="text-muted">Domaćinstvo još nema članova.</td></tr>
+              )}
+              {d.members.filter((u) => u.id !== d.owner_id).map((u) => (
+                <tr key={u.id}>
+                  <td>{u.name}</td>
+                  <td>{u.email}</td>
+                  <td className="text-end">
+                    <Dugme size="sm" variant="outline-secondary" onClick={() => ukloniClana(d, u)}>Ukloni</Dugme>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+
+          <div className="d-flex gap-2 flex-wrap">
+            <Form.Select style={{ maxWidth: 320 }} aria-label="Korisnik za dodavanje"
+              value={izabrani[d.id] ?? ''} onChange={(e) => setIzabrani({ ...izabrani, [d.id]: e.target.value })}>
+              <option value="">Izaberite korisnika</option>
+              {opcijeKorisnika.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Form.Select>
+            <Dugme size="sm" disabled={!izabrani[d.id]} onClick={() => dodajClana(d)}>Dodaj člana</Dugme>
+          </div>
+        </div>
+      ))}
+
+      <ModalProzor
+        show={prikaziFormu}
+        onHide={() => setPrikaziFormu(false)}
+        naslov="Novo domaćinstvo"
+        dugmad={<>
+          <Dugme variant="secondary" onClick={() => setPrikaziFormu(false)}>Odustani</Dugme>
+          <Dugme onClick={napravi}>Sačuvaj</Dugme>
+        </>}
+      >
+        <PoljeZaUnos label="Naziv" name="name" value={forma.name}
+          onChange={(e) => setForma({ ...forma, name: e.target.value })} error={greske.name} />
+        <PoljeZaUnos label="Vlasnik" name="owner_id" value={forma.owner_id} opcije={opcijeKorisnika}
+          onChange={(e) => setForma({ ...forma, owner_id: e.target.value })} error={greske.owner_id} />
+      </ModalProzor>
+    </>
+  );
+}
+
 export default function Admin() {
   return (
     <>
@@ -192,6 +311,7 @@ export default function Admin() {
       <Tabs defaultActiveKey="korisnici" className="mb-3">
         <Tab eventKey="korisnici" title="Korisnici"><Korisnici /></Tab>
         <Tab eventKey="kategorije" title="Sistemske kategorije"><SistemskeKategorije /></Tab>
+        <Tab eventKey="domacinstva" title="Domaćinstva"><Domacinstva /></Tab>
       </Tabs>
     </>
   );
